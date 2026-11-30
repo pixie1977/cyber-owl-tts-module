@@ -434,13 +434,12 @@ class TestSSMLParser:
 
     @pytest.fixture
     def mock_accentuator(self):
-        """Создаёт замоканный Accentuator."""
+        """Создаёт замоканный RUAccent."""
         with patch('app.core.text_to_speech._accentuator', None):
-            with patch('app.core.text_to_speech.Accentuator') as MockAccent:
+            with patch('app.core.text_to_speech.RUAccent') as MockRUAccent:
                 mock_acc = MagicMock()
                 mock_acc.fix.side_effect = lambda t: t  # Возвращает как есть
-                MockAccent.return_value = mock_acc
-                mock_acc.set_defaults.return_value = None
+                MockRUAccent.return_value = mock_acc
 
                 from app.core.text_to_speech import get_accentuator, _apply_accents_to_ssml
                 return mock_acc, _apply_accents_to_ssml
@@ -500,17 +499,17 @@ class TestSSMLParser:
 # ===================================================================
 
 class TestAccentuatorSingleton:
-    """Проверка, что Accentuator создаётся один раз."""
+    """Проверка, что RUAccent создаётся один раз."""
 
     def test_singleton_creates_once(self):
         """get_accentuator() возвращает один и тот же объект."""
         with patch('app.core.text_to_speech._accentuator', None), \
-             patch('app.core.text_to_speech.Accentuator') as MockAccent:
+             patch('app.core.text_to_speech.RUAccent') as MockRUAccent:
             from app.core.text_to_speech import get_accentuator
             get_accentuator()
             get_accentuator()
-            # Accentuator() должен быть вызван ровно 1 раз
-            MockAccent.assert_called_once()
+            # RUAccent() должен быть вызван ровно 1 раз
+            MockRUAccent.assert_called_once()
 
     @pytest.fixture
     def reset_accentuator(self):
@@ -523,9 +522,9 @@ class TestAccentuatorSingleton:
 
     def test_singleton_returns_same_instance(self, reset_accentuator):
         """Два вызова возвращают один и тот же экземпляр."""
-        with patch('app.core.text_to_speech.Accentuator') as MockAccent:
+        with patch('app.core.text_to_speech.RUAccent') as MockRUAccent:
             mock_instance = MagicMock()
-            MockAccent.return_value = mock_instance
+            MockRUAccent.return_value = mock_instance
 
             from app.core.text_to_speech import get_accentuator
             acc1 = get_accentuator()
@@ -533,3 +532,21 @@ class TestAccentuatorSingleton:
 
             assert acc1 is acc2
             assert acc1 is mock_instance
+
+    def test_load_called_with_correct_params(self, reset_accentuator):
+        """load() вызывается с правильными параметрами."""
+        with patch('app.core.text_to_speech.RUAccent') as MockRUAccent, \
+             patch('app.core.text_to_speech.os') as mock_os:
+            mock_instance = MagicMock()
+            mock_os.path.join.return_value = '/models/ruaccent'
+            MockRUAccent.return_value = mock_instance
+
+            from app.core.text_to_speech import get_accentuator
+            get_accentuator()
+
+            mock_instance.load.assert_called_once_with(
+                omograph_model_size='turbo3.1',
+                use_dictionary=True,
+                tiny_mode=False,
+                workdir='/models/ruaccent',
+            )

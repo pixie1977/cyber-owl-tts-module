@@ -32,13 +32,20 @@ _accentuator = None
 
 
 def get_accentuator():
-    """Возвращает единичный экземпляр Accentuator (синглтон)."""
+    """Возвращает единичный экземпляр RUAccent (синглтон)."""
     global _accentuator
     if _accentuator is None:
-        from ruaccent import Accentuator
-        _accentuator = Accentuator()
-        _accentuator.set_defaults()
-        log.info("Accentuator инициализирован (синглтон)")
+        from ruaccent import RUAccent
+        models_dir = os.path.join(CURRENT_DIRECTORY, "..", "models", "ruaccent")
+        os.makedirs(models_dir, exist_ok=True)
+        _accentuator = RUAccent()
+        _accentuator.load(
+            omograph_model_size='turbo3.1',
+            use_dictionary=True,
+            tiny_mode=False,
+            workdir=models_dir,
+        )
+        log.info("RUAccent инициализирован (синглтон, turbo3.1)")
     return _accentuator
 
 
