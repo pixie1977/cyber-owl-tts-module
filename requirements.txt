@@ -12,3 +12,4 @@ numpy==1.23.5
 python-Levenshtein
 python-multipart
 scipy
+ruaccent

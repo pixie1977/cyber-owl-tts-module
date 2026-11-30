@@ -1,4 +1,5 @@
 import os
+import re
 import sys
 from functools import lru_cache
 
@@ -8,8 +9,6 @@ from omegaconf import OmegaConf
 from app.config.config import TTS_USE_TORCH_MODEL_MANAGER_BOOL
 from app.core.sound_device_provider import play_sound
 from app.utils.utils import Utils
-
-# Абсолютные импорты
 
 
 
@@ -26,6 +25,74 @@ DEVICE_CUDA = "cuda"
 
 
 log = Utils.create_logger(__name__)
+
+
+# --- Синглтон ruaccent ---
+_accentuator = None
+
+
+def get_accentuator():
+    """Возвращает единичный экземпляр Accentuator (синглтон)."""
+    global _accentuator
+    if _accentuator is None:
+        from ruaccent import Accentuator
+        _accentuator = Accentuator()
+        _accentuator.set_defaults()
+        log.info("Accentuator инициализирован (синглтон)")
+    return _accentuator
+
+
+# --- SSML-обработка ---
+# Теги, содержимое которых нужно обрабатывать ударениями
+_ACCENT_TAGS = {
+    'prosody', 'voice', 'p', 's', 'seq', 'sub', 'say-as', 'phoneme',
+    'msttssml:prosody', 'msttssml:voice',
+}
+# Самозакрывающиеся теги (пропускаем их содержимое)
+_VOID_TAGS = {'break', 'mark'}
+
+
+def _apply_accents_to_ssml(text: str, accentuator) -> str:
+    """
+    Применяет ruaccent к текстовому содержимому SSML, не ломая теги.
+
+    Обрабатывает:
+      <speak>...</speak> → текст внутри
+      <prosody>...</prosody> → текст внутри
+      <break/> → пропускаем
+    """
+    # Паттерн: теги (открывающие/закрывающие/самозакрывающиеся) + текст
+    # Разбиваем на фрагменты: теги и текст по отдельности
+    pattern = re.compile(
+        r'(<(?:/?'  # открывающая <, optional /, имя тега
+        r'(?:' + '|'.join(re.escape(t) for t in _ACCENT_TAGS) + r')'  # имена тегов
+        r'(?:\s+[^>]*)?'  # атрибуты
+        r'/?>)'  # закрывающая >
+        r'|(<(?:' + '|'.join(re.escape(t) for t in _VOID_TAGS) + r'(?:\s+[^>]*)?/?>))'
+        r'|([^<]+)',  # текстовый контент
+        re.DOTALL,
+    )
+
+    result_parts = []
+    for tag_or_text in pattern.finditer(text):
+        tag = tag_or_text.group(1) or ''
+        void_tag = tag_or_text.group(2) or ''
+        text_content = tag_or_text.group(3) or ''
+
+        if void_tag:
+            # Самозакрывающийся тег — пропускаем
+            result_parts.append(void_tag)
+        elif tag:
+            # Тег — сохраняем как есть
+            result_parts.append(tag)
+        elif text_content:
+            # Текстовый контент — обрабатываем ударениями
+            if not re.search(r'\+\w|\w\+', text_content):
+                text_content = accentuator.fix(text_content)
+            result_parts.append(text_content)
+
+    return ''.join(result_parts)
+
 
 # Пути к моделям
 CURRENT_DIRECTORY = os.path.dirname(os.path.abspath(__file__))
@@ -72,6 +139,16 @@ class TTS:
 
     def text_to_speech(self, text_in: str) -> None:
         """Преобразует текст в речь и воспроизводит звук."""
+        accentuator = get_accentuator()
+
+        if "<speak>" in text_in:
+            # SSML: обрабатываем только текстовое содержимое внутри тегов
+            text_in = _apply_accents_to_ssml(text_in, accentuator)
+        else:
+            # Обычный текст: если нет ручных "+" — ставим ударения
+            if not re.search(r'\+\w|\w\+', text_in):
+                text_in = accentuator.fix(text_in)
+
         audio = self._generate_audio(text_in)
         play_sound(audio, self._samplerate)
 
