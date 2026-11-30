@@ -68,15 +68,16 @@ def _apply_accents_to_ssml(text: str, accentuator) -> str:
       <prosody>...</prosody> → текст внутри
       <break/> → пропускаем
     """
+    # Экранируем имена тегов для regex
+    accent_tag_pattern = '|'.join(re.escape(t) for t in _ACCENT_TAGS)
+    void_tag_pattern = '|'.join(re.escape(t) for t in _VOID_TAGS)
+
     # Паттерн: теги (открывающие/закрывающие/самозакрывающиеся) + текст
     # Разбиваем на фрагменты: теги и текст по отдельности
     pattern = re.compile(
-        r'(<(?:/?'  # открывающая <, optional /, имя тега
-        r'(?:' + '|'.join(re.escape(t) for t in _ACCENT_TAGS) + r')'  # имена тегов
-        r'(?:\s+[^>]*)?'  # атрибуты
-        r'/?>)'  # закрывающая >
-        r'|(<(?:' + '|'.join(re.escape(t) for t in _VOID_TAGS) + r'(?:\s+[^>]*)?/?>))'
-        r'|([^<]+)',  # текстовый контент
+        r'(<(?:/?' + accent_tag_pattern + r')(?:\s+[^>]*)?/?>)'
+        r'|(<(?:' + void_tag_pattern + r')(?:\s+[^>]*)?/?>)'
+        r'|([^<]+)',
         re.DOTALL,
     )
 
