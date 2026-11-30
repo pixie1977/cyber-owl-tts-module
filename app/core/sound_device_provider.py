@@ -62,7 +62,7 @@ def _initialize_mixer():
             target_device = device_str
             break
 
-    device_name = TTS_SOUND_DEVICE_NAME or target_device or (names[0] if names else None)    
+    device_name = TTS_SOUND_DEVICE_NAME or target_device or (names[0] if names else None)
     print(f"🔊 Целевое устройство вывода: {device_name}")
 
     mixer.quit()  # Закрываем предыдущий микшер
@@ -79,7 +79,8 @@ def _initialize_mixer():
             mixer.init()
             print("✅ Mixer инициализирован через системный default (plughw).")
         except Exception as default_e:
-            if "AUDIODEV" in os.environ: del os.environ["AUDIODEV"]
+            if "AUDIODEV" in os.environ:
+                del os.environ["AUDIODEV"]
             mixer.init()
             print(f"✅ Mixer инициализирован в чистом дефолтном режиме: {default_e}")
 
@@ -154,7 +155,7 @@ def play_sound_mixer(audio_bytes):
         mixer.music.load(audio_bytes)
         mixer.music.play()
         timeout = 0
-        while mixer.music.get_busy() and timeout < 60000 and _is_playing == True:
+        while mixer.music.get_busy() and timeout < 60000 and _is_playing is True:
             time.sleep(0.5)
             timeout += 500
             log.info("STEP")

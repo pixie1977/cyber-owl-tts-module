@@ -162,7 +162,7 @@ class TTS:
     @lru_cache(maxsize=None)
     def _generate_audio(self, text_in: str):
         if "<speak>" in text_in:
-            generated_audio =  self._model.apply_tts(
+            generated_audio = self._model.apply_tts(
                 ssml_text=text_in,
                 speaker=self._speaker,
                 sample_rate=self._samplerate,

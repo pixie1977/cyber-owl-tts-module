@@ -331,7 +331,7 @@ class TestTTSClass:
     @patch('app.core.text_to_speech.play_sound')
     @patch('app.core.text_to_speech.get_accentuator')
     def test_plain_text_calls_ruaccent(self, mock_get_acc, mock_play):
-        """Обычный текст → ruaccent.fix вызывается."""
+        """Обычный текст → RUAccent.fix вызывается."""
         mock_acc = MagicMock()
         mock_acc.fix.return_value = "Исправленный текст"
         mock_get_acc.return_value = mock_acc
@@ -350,7 +350,7 @@ class TestTTSClass:
     @patch('app.core.text_to_speech.play_sound')
     @patch('app.core.text_to_speech.get_accentuator')
     def test_manual_accents_skip_ruaccent(self, mock_get_acc, mock_play):
-        """Текст с "+" → ruaccent.fix НЕ вызывается."""
+        """Текст с "+" → RUAccent.fix НЕ вызывается."""
         mock_acc = MagicMock()
         mock_get_acc.return_value = mock_acc
 
@@ -368,7 +368,7 @@ class TestTTSClass:
     @patch('app.core.text_to_speech.play_sound')
     @patch('app.core.text_to_speech.get_accentuator')
     def test_ssml_calls_ruaccent_for_text_content(self, mock_get_acc, mock_play):
-        """SSML → ruaccent.fix вызывается для текстового содержимого."""
+        """SSML → RUAccent.fix вызывается для текстового содержимого."""
         mock_acc = MagicMock()
         mock_acc.fix.return_value = "Исправленный"
         mock_get_acc.return_value = mock_acc
@@ -390,7 +390,7 @@ class TestTTSClass:
     @patch('app.core.text_to_speech.play_sound')
     @patch('app.core.text_to_speech.get_accentuator')
     def test_ssml_with_manual_accents_skip(self, mock_get_acc, mock_play):
-        """SSML с "+" → ruaccent.fix НЕ вызывается (текст с "+" пропускается)."""
+        """SSML с "+" → RUAccent.fix НЕ вызывается (текст с "+" пропускается)."""
         mock_acc = MagicMock()
         mock_get_acc.return_value = mock_acc
 
@@ -408,7 +408,7 @@ class TestTTSClass:
     @patch('app.core.text_to_speech.play_sound')
     @patch('app.core.text_to_speech.get_accentuator')
     def test_empty_text_calls_ruaccent(self, mock_get_acc, mock_play):
-        """Пустой текст → ruaccent.fix вызывается."""
+        """Пустой текст → RUAccent.fix вызывается."""
         mock_acc = MagicMock()
         mock_acc.fix.return_value = ""
         mock_get_acc.return_value = mock_acc
