@@ -331,9 +331,9 @@ class TestTTSClass:
     @patch('app.core.text_to_speech.play_sound')
     @patch('app.core.text_to_speech.get_accentuator')
     def test_plain_text_calls_ruaccent(self, mock_get_acc, mock_play):
-        """Обычный текст → RUAccent.fix вызывается."""
+        """Обычный текст → RUAccent.process_all вызывается."""
         mock_acc = MagicMock()
-        mock_acc.fix.return_value = "Исправленный текст"
+        mock_acc.process_all.return_value = "Исправленный текст"
         mock_get_acc.return_value = mock_acc
 
         from app.core.text_to_speech import TTS
@@ -345,7 +345,7 @@ class TestTTSClass:
             tts._model.apply_tts.return_value = MagicMock()
             tts.text_to_speech("Привет мир")
 
-        mock_acc.fix.assert_called_once_with("Привет мир")
+        mock_acc.process_all.assert_called_once_with("Привет мир")
 
     @patch('app.core.text_to_speech.play_sound')
     @patch('app.core.text_to_speech.get_accentuator')
@@ -363,7 +363,7 @@ class TestTTSClass:
             tts._model.apply_tts.return_value = MagicMock()
             tts.text_to_speech("Пот+ом к+расивый")
 
-        mock_get_acc.assert_not_called()
+        mock_acc.process_all.assert_not_called()
 
     @patch('app.core.text_to_speech.play_sound')
     @patch('app.core.text_to_speech.get_accentuator')
@@ -403,7 +403,7 @@ class TestTTSClass:
             tts._model.apply_tts.return_value = MagicMock()
             tts.text_to_speech("<speak>Пот+ом</speak>")
 
-        mock_get_acc.assert_not_called()
+        mock_acc.process_all.assert_not_called()
 
     @patch('app.core.text_to_speech.play_sound')
     @patch('app.core.text_to_speech.get_accentuator')

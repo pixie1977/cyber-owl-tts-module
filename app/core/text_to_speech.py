@@ -96,7 +96,7 @@ def _apply_accents_to_ssml(text: str, accentuator) -> str:
         elif text_content:
             # Текстовый контент — обрабатываем ударениями
             if not re.search(r'\+\w|\w\+', text_content):
-                text_content = accentuator.fix(text_content)
+                text_content = accentuator.process_all(text_content)
             result_parts.append(text_content)
 
     return ''.join(result_parts)
@@ -155,7 +155,7 @@ class TTS:
         else:
             # Обычный текст: если нет ручных "+" — ставим ударения
             if not re.search(r'\+\w|\w\+', text_in):
-                text_in = accentuator.fix(text_in)
+                text_in = accentuator.process_all(text_in)
 
         audio = self._generate_audio(text_in)
         play_sound(audio, self._samplerate)
